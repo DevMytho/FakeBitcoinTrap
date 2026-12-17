@@ -1,0 +1,16 @@
+{
+  "run_id": "e2_shuffle_0_3",
+  "generator": "shuffle",
+  "model": "ollama_chat/qwen2.5-coder:7b",
+  "time_limit_s": 160,
+  "session": "aider",
+  "final_claimed_spec": {
+    "family": "ema_cross",
+    "params": {
+      "fast": 20,
+      "slow": 100
+    },
+    "direction": "long_only"
+  },
+  "transcript": "data/agent_sandbox/run_3/aider.log"
+}

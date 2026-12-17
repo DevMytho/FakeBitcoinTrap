@@ -1,0 +1,53 @@
+\section{The Probabilistic and Deflated Sharpe Ratios}
+\label{sec:dsr}
+
+\emph{Code mapping: \texttt{stats.psr}, \texttt{stats.dsr}, experiment E3.}
+
+\subsection{Probabilistic Sharpe ratio}
+
+Theorem~\ref{thm:srvar} says that, for large $T$, $\SRhat$ is approximately normal around the true $\SR$ with variance $v/T$. This turns a Sharpe estimate into a probability statement.
+
+\begin{definition}[Probabilistic Sharpe ratio]
+For a benchmark Sharpe ratio $\SR^\ast$ (per bar),
+\begin{equation}\label{eq:psr}
+  \PSR(\SR^\ast)=\Phi\!\left(\frac{(\SRhat-\SR^\ast)\sqrt{T-1}}{\sqrt{1-\hat\gamma_3\,\SRhat+\frac{\hat\gamma_4-1}{4}\,\SRhat^{2}}}\right),
+\end{equation}
+where $\Phi$ is the standard normal CDF, and $\hat\gamma_3,\hat\gamma_4$ are the sample skewness and (raw) kurtosis of the strategy's returns.
+\end{definition}
+
+Interpretation: $\PSR(\SR^\ast)$ is the confidence, under the normal approximation, that the true Sharpe ratio exceeds $\SR^\ast$. With $\SR^\ast=0$ it asks whether the strategy has any skill at all; this ignores how many strategies were tried.
+
+\subsection{Deflating for the number of trials}
+
+\begin{definition}[Deflated Sharpe ratio~\cite{bailey2014dsr}]
+Let $\SRhat$ be the Sharpe ratio of the \emph{selected} (best) strategy among $\Nt$ trials whose Sharpe estimates have cross-sectional variance $V$. The deflated Sharpe ratio is
+\begin{equation}\label{eq:dsr}
+  \DSR=\PSR\bigl(\SR_0(\Nt)\bigr),
+\end{equation}
+where $\SR_0(\Nt)$ is the expected maximum Sharpe ratio from luck, equation~\eqref{eq:sr0}.
+\end{definition}
+
+So the benchmark is not zero but \emph{the best result luck alone would be expected to deliver after $\Nt$ tries}. A $\DSR$ near $1$ means the selected strategy comfortably exceeds that benchmark; a $\DSR$ near or below $0.5$ means it does not stand out from selection noise.
+
+\begin{remark}[Link to hypothesis testing]
+If the true Sharpe ratio equals $\SR_0$, the argument of $\Phi$ in~\eqref{eq:psr} is approximately standard normal. Hence $1-\DSR$ behaves like a one-sided $p$-value for $H_0\!:\SR\le\SR_0$. It is approximate, since $\SR_0$ is itself estimated and the normal approximation may be poor for heavy tails or short samples.
+\end{remark}
+
+\subsection{Worked example}
+
+Take $T=8760$ (one year of hourly bars), $\Nt=1000$ independent trials with $V=1/T$, Gaussian-like returns ($\hat\gamma_3=0$, $\hat\gamma_4=3$), and a selected strategy with annualised Sharpe $2.0$. From Section~\ref{sec:multiple}, $\SR_{0,\mathrm{ann}}\approx3.26$. The test statistic is approximately $(2.0-3.26)/1=-1.25$, so
+\[
+  \DSR\approx\Phi(-1.25)\approx0.10 .
+\]
+An annualised Sharpe of $2$ would look impressive in isolation; after accounting for a thousand trials it carries only about a $10\%$ chance of reflecting skill beyond luck.
+
+\subsection{Assumptions and limits}
+
+\begin{enumerate}
+  \item \textbf{Independence of bar returns.} The variance formula assumes i.i.d.\ returns; volatility clustering and autocorrelation make standard errors too small.
+  \item \textbf{Counting $\Nt$.} The result depends strongly on $\Nt$; we report it with both the raw count and $\Neff$ (equation~\eqref{eq:neff}), and treat adaptive searches as having at least the logged $\Nt$ (Section~\ref{sec:agent}).
+  \item \textbf{Estimating $V$.} $V$ is the cross-sectional variance of the trials' Sharpe estimates; it is estimated from the logged trials of the same search.
+  \item \textbf{Normal approximation.} Quality degrades for small $T$, high kurtosis, or extreme Sharpe values.
+\end{enumerate}
+
+These limits are why the project also uses a simulation-based test (Section~\ref{sec:mc}) that makes fewer distributional assumptions.

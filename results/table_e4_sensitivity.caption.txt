@@ -1,0 +1,1 @@
+E4: sensitivity to round-trip cost (real training data) and to null generator (one null series per generator at 10 bps). DSR uses raw N.

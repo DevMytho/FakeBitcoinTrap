@@ -1,0 +1,37 @@
+\section{A Monte Carlo Data-Snooping Test}
+\label{sec:mc}
+
+\emph{Code mapping: \texttt{stats.mc\_pvalue}, experiments E1 and E3.}
+
+The deflated Sharpe ratio is an analytic approximation. A complementary approach uses the fake worlds directly to \emph{simulate} the null distribution of the whole search, in the spirit of White's reality check~\cite{white2000}.
+
+\subsection{The test}
+
+Let $M_{\mathrm{real}}$ be the best Sharpe ratio found by running the full search (every family, every parameter combination) on the real in-sample data. For $b=1,\dots,B$, generate an independent fake series from a null generator (Section~\ref{sec:null}), run the \emph{identical} search on it, and record its best Sharpe ratio $M_b$. The Monte Carlo $p$-value is
+\begin{equation}\label{eq:mcp}
+  \hat p=\frac{1+\#\{b: M_b\ge M_{\mathrm{real}}\}}{B+1}.
+\end{equation}
+
+\begin{proposition}[Validity]\label{prop:mcvalid}
+If $M_{\mathrm{real}}$ and $M_1,\dots,M_B$ are exchangeable (which holds under $H_0$ when the generator reproduces the null distribution of the whole search statistic), then $\Pr(\hat p\le k/(B+1))\le k/(B+1)$ for every integer $k\ge1$. In particular, rejecting when $\hat p\le\alpha$ has size at most $\alpha$ when $\alpha(B+1)$ is an integer.
+\end{proposition}
+
+\begin{proof}
+Let $\rho=1+\#\{b:M_b\ge M_{\mathrm{real}}\}$ be the rank of $M_{\mathrm{real}}$ from the top, counting ties against it, so that $\hat p=\rho/(B+1)$. Under exchangeability each of the $B+1$ values is equally likely to occupy any rank; with ties broken against $M_{\mathrm{real}}$, $\Pr(\rho\le k)\le k/(B+1)$. \qedhere
+\end{proof}
+
+\subsection{Why this complements DSR}
+
+\begin{itemize}
+  \item It uses the \emph{actual} search, including the correlation between trials and non-Gaussian features of the generators, so it needs neither $\Nt$, $\Neff$ nor a normal approximation.
+  \item It is only as good as the null generator. If the fake worlds are less volatile, lighter-tailed, or differently dependent than the null Bitcoin, the test is mis-calibrated. We therefore run it under all three generators (G, S, B).
+  \item It tests the statistic ``best Sharpe over the search'', which is precisely what a researcher reports.
+\end{itemize}
+
+\subsection{Sample size and resolution}
+
+The smallest attainable $p$-value is $1/(B+1)$. With $B=100$ the test cannot distinguish $p=0.005$ from $p=0.01$; for a stronger claim use $B\ge1000$, at higher computational cost. We report $B$ with every $p$-value.
+
+\subsection{Holdout evaluation}
+
+After the search and tests are fixed, the winning strategy is evaluated \emph{once} on the untouched final year of data. Its Sharpe ratio there is a single-trial estimate and needs no deflation, but it has the wide standard error of equation~\eqref{eq:se-ann}. We report a confidence interval for it and state the outcome whichever way it falls.

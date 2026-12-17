@@ -1,0 +1,1 @@
+E1: best annualised Sharpe on null series at full grid size, by generator. Theory assumes independent trials; empirical trials are correlated.

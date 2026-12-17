@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fbtrap"
+version = "0.1.0"
+description = "The Fake Bitcoin Trap: selection bias, deflated Sharpe ratio, honest trial accounting"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "pandas",
+    "scipy",
+    "matplotlib",
+    "pyarrow",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "ruff",
+    "mypy",
+]
+gui = [
+    "streamlit",
+]
+
+[project.scripts]
+fbtrap = "fbtrap.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+strict = true
+python_version = "3.10"
+files = ["src"]
+
+[tool.pytest.ini_options]
+markers = ["slow: tests or runs that take more than 2 seconds"]
+testpaths = ["tests"]
+
+[[tool.mypy.overrides]]
+module = ["pandas.*", "scipy.*", "matplotlib.*", "pyarrow.*"]
+ignore_missing_imports = true

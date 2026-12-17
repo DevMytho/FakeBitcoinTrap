@@ -1,0 +1,57 @@
+\section{Backtest Mechanics}
+\label{sec:backtest}
+
+\emph{Code mapping: \texttt{backtest.py}, \texttt{strategies.py}.}
+
+\subsection{Signals, positions and timing}
+
+A \emph{signal} $s_t\in\{-1,0,+1\}$ (short, flat, long) is computed from prices $P_0,\dots,P_t$, i.e.\ it is $\mathcal F_t$-measurable. The \emph{position held during bar $t$} is
+\begin{equation}\label{eq:position}
+  \pi_t=s_{t-1},\qquad \pi_1=0.
+\end{equation}
+The one-bar delay is the entire defence against look-ahead bias: a signal computed from the close of bar $t-1$ can only be traded during bar $t$.
+
+\begin{proposition}[No look-ahead]\label{prop:nola}
+Let $P$ and $P'$ be two price paths with $P_u=P'_u$ for all $u<t$. Then $\pi_u=\pi'_u$ for all $u\le t$.
+\end{proposition}
+
+\begin{proof}
+For $u\le t$, $\pi_u=s_{u-1}$ depends only on $P_0,\dots,P_{u-1}$, and $u-1<t$. \qedhere
+\end{proof}
+
+Proposition~\ref{prop:nola} is exactly the property test in the code base: perturb prices from bar $t$ onward and verify that positions up to bar $t$ do not change.
+
+\subsection{Strategy returns with costs}
+
+With proportional cost $c$ per unit of turnover (e.g.\ $c=0.001$ for 10 bps), the per-bar strategy return is
+\begin{equation}\label{eq:strat-ret}
+  R_t=\pi_t\,r_t-c\,\abs{\pi_t-\pi_{t-1}}.
+\end{equation}
+This uses the approximation that a unit position's simple return equals the log return, accurate for hourly bars where $\abs{r_t}$ is small. The equity curve is $E_t=\exp\bigl(\sum_{s\le t}R_s\bigr)$, the maximum drawdown is $\max_t\bigl(1-E_t/\max_{u\le t}E_u\bigr)$, and the average turnover per bar is $\tfrac1T\sum_t\abs{\pi_t-\pi_{t-1}}$.
+
+\subsection{Strategy families}
+
+All families map a price history to a signal. Indices $t$ refer to the close of the bar on which the signal is computed.
+
+\begin{itemize}
+  \item \textbf{SMA crossover}, parameters $(f,\ell)$ with $f<\ell$: with $\mathrm{SMA}_n(t)=\frac1n\sum_{i=0}^{n-1}P_{t-i}$,
+  \begin{align*}
+    s_t&=\operatorname{sgn}\bigl(\mathrm{SMA}_f(t)-\mathrm{SMA}_\ell(t)\bigr) && \text{(long--short)},\\
+    s_t&=\indic\{\mathrm{SMA}_f(t)>\mathrm{SMA}_\ell(t)\} && \text{(long-only)}.
+  \end{align*}
+  \item \textbf{EMA crossover}: the same with exponential moving averages.
+  \item \textbf{Donchian breakout}, lookback $n$: go long when $P_t$ exceeds the highest close of the previous $n$ bars, short below the lowest, otherwise keep the previous signal.
+  \item \textbf{RSI mean reversion}, parameters (period, lower, upper): go long when the relative strength index falls below ``lower'', short above ``upper'', and exit near the midpoint.
+  \item \textbf{Time-series momentum}, lookback $n$ and threshold $\theta$: $s_t=\operatorname{sgn}\bigl(\ln(P_t/P_{t-n})\bigr)$ if its magnitude exceeds $\theta$, else $0$.
+\end{itemize}
+
+Each (family, parameters, direction) triple is one \emph{trial}. The grid in the code fixes the total number of trials $N$ in advance.
+
+\subsection{Implementation checks}
+
+\begin{enumerate}
+  \item Zero cost and $\pi_t\equiv1$ must give $R_t=r_t$ (buy-and-hold).
+  \item Flipping the position every bar incurs a cost of exactly $2c$ per bar (turnover $2$) after the first.
+  \item A flat signal must give $R_t\equiv0$ and an undefined (excluded) Sharpe ratio rather than a spurious number.
+  \item Proposition~\ref{prop:nola} holds on random price paths.
+\end{enumerate}

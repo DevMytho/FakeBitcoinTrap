@@ -1,0 +1,11 @@
+run,generator,n_logged,best_sr_ann,dsr_n_logged,dsr_n_eff
+e2_shuffle_0_0,shuffle,1,0.189,0.6897,0.6897
+e2_shuffle_0_1,shuffle,1,-0.175,0.3228,0.3228
+e2_shuffle_0_2,shuffle,1,-0.356,0.1739,0.1739
+e2_shuffle_0_3,shuffle,1,-1.107,0.0017,0.0017
+e2_shuffle_0_4,shuffle,1,-0.144,0.3523,0.3523
+e2_shuffle_0_5,shuffle,1,-0.315,0.2027,0.2027
+e2_shuffle_0_6,shuffle,1,-0.208,0.2921,0.2921
+e2_shuffle_0_7,shuffle,1,-0.754,0.0224,0.0224
+e2_shuffle_0_8,shuffle,1,-0.062,0.4352,0.4352
+e2_shuffle_0_9,shuffle,1,-0.609,0.0546,0.0546

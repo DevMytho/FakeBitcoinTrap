@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+
+# Secrets and local editor/agent files
+.env
+.env.*
+.streamlit/
+.aider*
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Data (never committed)
+data/*
+!data/README.md
+
+# Trial databases and scratch output
+*.db
+*.sqlite
+*.sqlite3
+
+# Agent run prompt scratch files
+results/agent_runs/*.prompt.txt
+
+# LaTeX build artefacts
+docs/math/*.aux
+docs/math/*.log
+docs/math/*.out
+docs/math/*.toc
+docs/math/*.fls
+docs/math/*.fdb_latexmk
+docs/math/*.synctex.gz
+docs/math/generated/

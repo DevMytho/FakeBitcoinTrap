@@ -1,0 +1,72 @@
+\section{Multiple Testing: The Best of \texorpdfstring{$N$}{N} Trials}
+\label{sec:multiple}
+
+\emph{Code mapping: \texttt{stats.expected\_max\_sharpe}, \texttt{stats.effective\_trials}, experiment E1.}
+
+\subsection{The selection effect}
+
+Suppose we try $\Nt$ strategies on data satisfying $H_0$, so every true Sharpe ratio is $0$. The estimates $\SRhat_1,\dots,\SRhat_\Nt$ are not zero; each is noise of standard deviation about $\sigma_{\SR}\approx1/\sqrt T$. If we report only the best,
+\begin{equation}\label{eq:maxsr}
+  M_\Nt=\max_{1\le n\le\Nt}\SRhat_n,
+\end{equation}
+we report a number that is systematically positive, and that grows with $\Nt$. This is the Fake Bitcoin Trap.
+
+\subsection{Distribution of the maximum}
+
+Model the trial estimates as independent $\Norm(0,\sigma_{\SR}^2)$, which is justified asymptotically by Theorem~\ref{thm:srvar} and is an idealisation of the real, correlated trials (see below). Write $\SRhat_n=\sigma_{\SR}Z_n$ with $Z_n$ standard normal. Then
+\begin{equation}\label{eq:cdfmax}
+  \Pr\Bigl(\max_{n\le\Nt}Z_n\le z\Bigr)=\Phi(z)^{\Nt}.
+\end{equation}
+
+\begin{proposition}[Expected maximum of $\Nt$ standard normals]\label{prop:emax}
+Let $\gamma_{\mathrm E}\approx0.5772$ denote the Euler--Mascheroni constant. For large $\Nt$,
+\begin{equation}\label{eq:emax}
+  \E\Bigl[\max_{n\le\Nt}Z_n\Bigr]\approx(1-\gamma_{\mathrm E})\,\Phiinv\!\Bigl(1-\frac1\Nt\Bigr)+\gamma_{\mathrm E}\,\Phiinv\!\Bigl(1-\frac1{\Nt e}\Bigr).
+\end{equation}
+\end{proposition}
+
+\begin{proof}[Derivation]
+By the Fisher--Tippett--Gnedenko theorem the maximum of $\Nt$ i.i.d.\ normal variables, suitably centred and scaled, converges to a Gumbel distribution: $(M_\Nt-b_\Nt)/a_\Nt\to G$, where one valid choice is
+\[
+  b_\Nt=\Phiinv\!\Bigl(1-\frac1\Nt\Bigr),\qquad
+  a_\Nt=\Phiinv\!\Bigl(1-\frac1{\Nt e}\Bigr)-\Phiinv\!\Bigl(1-\frac1\Nt\Bigr),
+\]
+and the standard Gumbel distribution $G$ has mean $\gamma_{\mathrm E}$. Hence $\E M_\Nt\approx b_\Nt+\gamma_{\mathrm E}\,a_\Nt$, which rearranges to~\eqref{eq:emax}. \qedhere
+\end{proof}
+
+Scaling back to Sharpe units, with $V=\Var(\SRhat_n)$ across trials,
+\begin{equation}\label{eq:sr0}
+  \SR_0(\Nt)=\sqrt V\;\Bigl[(1-\gamma_{\mathrm E})\,\Phiinv\!\Bigl(1-\frac1\Nt\Bigr)+\gamma_{\mathrm E}\,\Phiinv\!\Bigl(1-\frac1{\Nt e}\Bigr)\Bigr],
+\end{equation}
+with $\SR_0(1)=0$ by convention. This is the Sharpe ratio one \emph{expects to see from luck alone} as the best of $\Nt$ trials. The cruder bound $\E M_\Nt\lesssim\sqrt{2\ln\Nt}$ is an upper approximation for large $\Nt$.
+
+\subsection{Numerical illustration}
+
+If $T=\Abar$ (one year of hourly data) then $\sigma_{\SR,\mathrm{ann}}\approx1$, and~\eqref{eq:sr0} gives, in annualised Sharpe units:
+
+\begin{center}
+\begin{tabular}{@{}rcc@{}}
+\toprule
+Trials $\Nt$ & Expected best Sharpe, eq.~\eqref{eq:sr0} & $\sqrt{2\ln\Nt}$ \\
+\midrule
+$10$     & $1.58$ & $2.15$ \\
+$100$    & $2.53$ & $3.03$ \\
+$1{,}000$  & $3.26$ & $3.72$ \\
+$10{,}000$ & $3.86$ & $4.29$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A grid of a thousand strategies applied to a year of pure noise should therefore \emph{typically} produce a best annualised Sharpe around $3$. These numbers assume independent trials and i.i.d.\ Gaussian returns, and experiment E1 measures how closely reality matches them.
+
+\subsection{Correlated trials and the effective number of trials}
+
+Neighbouring parameters (an SMA(10,50) and an SMA(11,50)) produce highly correlated return streams, so the trials are far from independent and the raw count $\Nt$ overstates how many independent shots at luck were taken. A heuristic summary is the \emph{effective number of trials}. Let $C$ be the $\Nt\times\Nt$ correlation matrix of the trial return series, with eigenvalues $\lambda_1,\dots,\lambda_\Nt\ge0$, and define
+\begin{equation}\label{eq:neff}
+  \Neff=\frac{\bigl(\sum_i\lambda_i\bigr)^2}{\sum_i\lambda_i^2}.
+\end{equation}
+If $C=I$ then every $\lambda_i=1$ and $\Neff=\Nt$; if all series are identical, $\lambda_1=\Nt$ and the rest are $0$, so $\Neff=1$. In general $1\le\Neff\le\Nt$. The ratio form is a participation-ratio heuristic, not an exact correction: we therefore report all results under both $\Nt$ and $\Neff$, and treat $\Neff$ as a sensitivity analysis rather than ground truth.
+
+\begin{remark}
+Estimating $C$ requires $T$ comfortably larger than the number of series used. In practice we estimate it from a random sample of up to a few hundred trials per run.
+\end{remark}

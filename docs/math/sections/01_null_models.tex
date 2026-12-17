@@ -1,0 +1,55 @@
+\section{Return Data and Null Models}
+\label{sec:null}
+
+\emph{Code mapping: \texttt{data.py} (returns), \texttt{generators.py} (null worlds).}
+
+\subsection{Returns and prices}
+
+For prices $P_0,\dots,P_T$ (hourly closes) the \emph{log return} in bar $t$ is
+\begin{equation}\label{eq:logret}
+  r_t=\ln\frac{P_t}{P_{t-1}},\qquad t=1,\dots,T,
+\end{equation}
+and prices are recovered by $P_t=P_0\exp\bigl(\sum_{s\le t}r_s\bigr)$. Log returns add over time, which makes strategy accounting simple. All statistics in this report are computed from returns, not prices.
+
+\subsection{The no-skill hypothesis}
+
+Let $\mathcal F_t$ denote everything observable up to the close of bar $t$. Our null hypothesis is that bar returns are \emph{unpredictable} from the past:
+\begin{equation}\label{eq:H0}
+  H_0:\quad \E\bigl[r_t\mid\mathcal F_{t-1}\bigr]=0\quad\text{for all }t.
+\end{equation}
+
+\begin{proposition}[No strategy has expected skill under $H_0$]\label{prop:noskill}
+Suppose $\E[r_t\mid\mathcal F_{t-1}]=\mu$ and the position $\pi_t$ held during bar $t$ is $\mathcal F_{t-1}$-measurable with $\E\abs{\pi_t r_t}<\infty$. Then
+\[
+  \E[\pi_t r_t]=\mu\,\E[\pi_t].
+\]
+In particular, if $\mu=0$ the expected gross profit of every such strategy is zero, and with proportional trading costs $c\ge0$ the expected net return is $-c\,\E\abs{\pi_t-\pi_{t-1}}\le0$.
+\end{proposition}
+
+\begin{proof}
+By the tower property, $\E[\pi_t r_t]=\E\bigl[\pi_t\,\E[r_t\mid\mathcal F_{t-1}]\bigr]=\mu\,\E[\pi_t]$, because $\pi_t$ is $\mathcal F_{t-1}$-measurable. \qedhere
+\end{proof}
+
+\begin{remark}[Why the null must be de-meaned]
+If $\mu\neq0$, a strategy that is simply long on average earns $\mu\E[\pi_t]>0$ without any predictive skill. A fake series generated with the real sample drift would therefore let trivial long-biased rules ``win''. All generators below set the mean to zero so that any apparent profit in the fake world is pure chance.
+\end{remark}
+
+The practical goal is therefore a source of series that (i) satisfy $H_0$ at least approximately and (ii) look as much like real Bitcoin returns as possible in other respects (scale, tails, volatility clustering), so that the search faces realistic noise.
+
+\subsection{Three null generators}
+
+Let $\bar r$ and $\hat\sigma$ be the sample mean and standard deviation of the real returns, and $\tilde r_t=r_t-\bar r$.
+
+\paragraph{(G) Gaussian.} Draw $r^{(G)}_t\overset{\text{iid}}{\sim}\Norm(0,\hat\sigma^2)$. This satisfies~\eqref{eq:H0} exactly but has thin tails and no volatility clustering.
+
+\paragraph{(S) Shuffle.} Draw a uniformly random permutation $\sigma$ of $\{1,\dots,T\}$ and set $r^{(S)}_t=\tilde r_{\sigma(t)}$. This preserves the entire marginal distribution (including fat tails) exactly, and destroys all temporal dependence.
+
+\begin{remark}[Exchangeable, not exactly a martingale difference]
+Shuffled returns are exchangeable but not independent: the permutation draws \emph{without replacement}, and since $\sum_t\tilde r_t=0$, the conditional mean of the next return given the past is $-\bigl(\sum_{s<t}r_s^{(S)}\bigr)/(T-t+1)\neq0$. The size of this effect is of order $1/T$ and is negligible for $T\approx5\times10^4$, but it is why we call~\eqref{eq:H0} an \emph{approximate} null for (S).
+\end{remark}
+
+\paragraph{(B) Stationary bootstrap~\cite{politis1994}.} Resample blocks of consecutive returns with random geometric lengths: start at a uniform random index; at each step, with probability $p=1/b$ jump to a new uniform random index, otherwise advance to the next index (wrapping around at the end). The expected block length is $b$ (we use $b=24$ hours). This keeps short-range dependence, such as volatility clustering, within blocks. Because real short-range structure survives inside blocks, (B) is a \emph{weaker} null than (S): it may retain a small amount of genuine predictability, and comparing the three is part of the sensitivity analysis.
+
+\subsection{What the generators do not capture}
+
+Long-memory volatility, regime changes, jumps clustered with news, and cross-asset effects are only approximated (or ignored). The fake worlds are \emph{controls} for selection bias, not models of Bitcoin.

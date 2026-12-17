@@ -1,0 +1,1 @@
+E3: real-data grid-searched winner judged against luck alone. Monte Carlo p-value uses B=100 null searches. Holdout is one single evaluation of the winner.

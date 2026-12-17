@@ -1,0 +1,66 @@
+\section{The Sharpe Ratio and Its Sampling Distribution}
+\label{sec:sharpe}
+
+\emph{Code mapping: \texttt{stats.py} (\texttt{sharpe}, skewness and kurtosis wrappers).}
+
+\subsection{Definition and annualisation}
+
+For per-bar strategy returns $R_1,\dots,R_T$ with mean $\mu$ and standard deviation $\sigma$, the (per-period) Sharpe ratio, with risk-free rate taken as $0$, is
+\begin{equation}\label{eq:sr}
+  \SR=\frac{\mu}{\sigma},\qquad \SRhat=\frac{\bar R}{s},
+\end{equation}
+where $\bar R$ and $s$ are the sample mean and (ddof\,=\,1) standard deviation. If returns are uncorrelated across bars, means scale like $\Abar$ and standard deviations like $\sqrt{\Abar}$ over $\Abar$ bars, so
+\begin{equation}\label{eq:annualise}
+  \SRann=\sqrt{\Abar}\;\SR,\qquad \Abar=24\times365=8760\ \text{for hourly crypto bars.}
+\end{equation}
+Autocorrelated returns break this scaling; we report annualised values for communication only and do all inference on the per-bar $\SRhat$.
+
+\subsection{Sampling variance of the estimator}
+
+\begin{theorem}[Asymptotic variance of $\SRhat$]\label{thm:srvar}
+Let $R_1,\dots,R_T$ be i.i.d.\ with mean $\mu$, variance $\sigma^2$, skewness $\gamma_3$ and (raw) kurtosis $\gamma_4$, and let $\theta=\SR=\mu/\sigma$. Then $\sqrt T(\SRhat-\theta)$ converges in distribution to $\Norm(0,v)$ with
+\begin{equation}\label{eq:srvar}
+  v=1-\gamma_3\,\theta+\frac{\gamma_4-1}{4}\,\theta^2 .
+\end{equation}
+\end{theorem}
+
+\begin{proof}[Proof (delta method)]
+Write $\SRhat=g(m_1,m_2)$ with $m_1=\overline{R}$, $m_2=\overline{R^2}$ and $g(m_1,m_2)=m_1/\sqrt{m_2-m_1^2}$. At the true values $m_1=\mu$, $m_2=\sigma^2+\mu^2$,
+\[
+  \frac{\partial g}{\partial m_1}=\frac{m_2}{(m_2-m_1^2)^{3/2}}=\frac{1+\theta^2}{\sigma},\qquad
+  \frac{\partial g}{\partial m_2}=-\frac{m_1}{2(m_2-m_1^2)^{3/2}}=-\frac{\theta}{2\sigma^2}.
+\]
+By the delta method, $\SRhat-\theta$ is asymptotically the sample mean of the \emph{influence function}
+\[
+  \mathrm{IF}(R)=\frac{\partial g}{\partial m_1}(R-\mu)+\frac{\partial g}{\partial m_2}(R^2-\sigma^2-\mu^2).
+\]
+Let $Z=(R-\mu)/\sigma$, so $\E Z=0$, $\E Z^2=1$, $\E Z^3=\gamma_3$, $\E Z^4=\gamma_4$. Using $R=\mu+\sigma Z$,
+\[
+  R^2-\sigma^2-\mu^2=2\mu\sigma Z+\sigma^2(Z^2-1),
+\]
+and therefore
+\[
+  \mathrm{IF}=(1+\theta^2)Z-\frac{\theta}{2\sigma^2}\bigl(2\mu\sigma Z+\sigma^2(Z^2-1)\bigr)
+  =Z-\frac{\theta}{2}\,(Z^2-1),
+\]
+since $\mu/\sigma=\theta$. Its variance is
+\[
+  \E[Z^2]-\theta\,\E[Z^3-Z]+\frac{\theta^2}{4}\,\E[(Z^2-1)^2]
+  =1-\theta\gamma_3+\frac{\theta^2}{4}(\gamma_4-1),
+\]
+using $\E(Z^2-1)^2=\gamma_4-1$. The central limit theorem then gives the result. \qedhere
+\end{proof}
+
+\begin{remark}[Normal returns]
+For normal returns $\gamma_3=0$ and $\gamma_4=3$, so $v=1+\theta^2/2$, the classical result of Lo~\cite{lo2002}. The general form~\eqref{eq:srvar} is due to Mertens~\cite{mertens2002}. For Bitcoin, kurtosis is far above $3$ and the correction matters. Negative skewness ($\gamma_3<0$) \emph{increases} the variance for positive $\theta$.
+\end{remark}
+
+In estimators we use $\widehat{\Var}(\SRhat)=\dfrac{1-\hat\gamma_3\SRhat+\frac{\hat\gamma_4-1}{4}\SRhat^2}{T-1}$.
+
+\subsection{Scale of the noise: a worked example}
+
+Under $H_0$ ($\theta=0$) the standard error of $\SRhat$ is about $1/\sqrt T$, so that of the annualised estimate is
+\begin{equation}\label{eq:se-ann}
+  \operatorname{se}(\SRann)\approx\sqrt{\frac{\Abar}{T}} .
+\end{equation}
+With one year of hourly bars ($T=\Abar=8760$) this is $1$: an annualised Sharpe of $1$ is only one standard error from zero, so a single backtest is already weak evidence, even before accounting for how many strategies were tried.

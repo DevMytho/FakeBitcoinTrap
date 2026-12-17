@@ -1,0 +1,8 @@
+cost_bps,generator,best_sr_ann,dsr
+0,real,1.302,0.389
+5,real,1.232,0.1118
+10,real,1.163,0.0056
+20,real,1.083,0.0
+10,gaussian,0.348,0.0038
+10,shuffle,0.282,0.0032
+10,sbootstrap,0.477,0.0019

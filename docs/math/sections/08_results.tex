@@ -1,0 +1,63 @@
+\section{Experimental Results (Generated from the Code Base)}
+\label{sec:results}
+
+{\sloppy\emph{This section is assembled automatically. Experiments write CSV tables and figures to \texttt{results/}; running \texttt{python scripts/\allowbreak export\_latex.py} converts every \texttt{results/\allowbreak table\_*.csv} into \texttt{docs/\allowbreak math/\allowbreak generated/\allowbreak table\_*.tex}. Items not yet produced appear as placeholders, so the report always builds.}}
+
+Every reported Sharpe ratio must be read together with $\Nt$ (trials), $T$ (bars) and the luck benchmark $\SR_0(\Nt)$ from equation~\eqref{eq:sr0}.
+
+\subsection{E1: grid search on noise}
+
+The best Sharpe ratio among $\Nt$ grid-searched strategies on fake series, compared with the theoretical expectation of Section~\ref{sec:multiple}.
+
+\resfig{f2_best_sharpe_vs_n.pdf}{Best annualised Sharpe ratio versus number of trials $\Nt$ on null series, with theoretical expected maximum.}{0.8}
+
+\resinput{table_e1_summary}
+
+\resfig{f3_best_sharpe_by_generator.pdf}{Distribution of the best Sharpe ratio at the full grid size, by null generator.}{0.8}
+
+\subsection{E2: AI agent on noise}
+
+How many ideas the agent tried ($\Nt_{\log}$) and what its winning strategy looked like on data with no signal (Section~\ref{sec:agent}).
+
+\resinput{table_e2_runs}
+
+\resfig{f4_agent_runs.pdf}{Agent runs: scored calls per run and best Sharpe ratio versus $\Nt_{\log}$, with the grid baseline from E1.}{0.8}
+
+\subsection{E3: real data}
+
+The best strategy on the real in-sample period, judged by the deflated Sharpe ratio and the Monte Carlo test (Sections~\ref{sec:dsr} and~\ref{sec:mc}), followed by its single evaluation on the held-out final year.
+
+\resinput{table_e3_real}
+
+\resfig{f5_real_vs_luck.pdf}{Real-data winner's Sharpe ratio against the luck benchmark $\SR_0(\Nt)$ and $\SR_0(\Neff)$.}{0.8}
+
+\subsection{E4: sensitivity}
+
+Effect of trading costs, null generator and the choice between $\Nt$ and $\Neff$.
+
+\resinput{table_e4_sensitivity}
+
+\resfig{f6_sensitivity.pdf}{Sensitivity of the best Sharpe ratio and DSR to cost and generator.}{0.8}
+
+\subsection{Conclusions}
+
+On pure noise, E1 shows that the best of 4,116 grid-searched strategies has a
+mean annualised Sharpe of 0.69 (shuffle), 0.76 (Gaussian) and 0.76 (stationary
+bootstrap), below the independent-trial benchmark $\SR_0(4116)=1.38$ because
+neighbouring strategies are strongly correlated. For E2, ten independent
+Aider sessions (local \texttt{qwen2.5-coder:7b}) were run on shuffle null
+series, each with a 160-second wall-clock limit. Every session made one scored
+harness call. The best Sharpe ratios range from $-1.11$ to $0.19$ (mean
+$-0.35$), so none looks profitable on noise, but the trial counts are small
+because of the time limit and the slow local model.
+
+On the real training data, the winner reaches an annualised Sharpe of 1.16 with
+$T=60{,}564$ bars and $\Nt=4{,}116$. This is below the luck benchmark
+$\SR_0(4116)=2.13$, giving $\DSR=0.006$ at raw $\Nt$. The Monte Carlo
+data-snooping $p$-value is 0.020 ($B=100$, shuffle generator). The heuristic
+$\Neff=2.6$ from the sampled trial returns gives a much larger $\DSR=0.959$;
+this reflects the participation-ratio heuristic and is reported as a
+sensitivity result, not as evidence of skill. On the single holdout evaluation
+the winner's annualised Sharpe is 0.20 (95\% CI $[-1.77, 2.15]$), which does
+not support a claim of out-of-sample skill. Trading costs lower the best
+Sharpe from 1.30 at 0 bps to 1.08 at 20 bps, and DSR falls from 0.389 to 0.000.

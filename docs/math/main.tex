@@ -1,0 +1,103 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,bm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+
+\input{notation}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% ---- Result helpers: pull figures/tables produced by the code base ----------
+% \resfig{file}{caption}{width as fraction of \linewidth}
+%   Includes ../../results/<file> if it exists, else prints a placeholder.
+\newcommand{\resfig}[3]{%
+  \IfFileExists{../../results/#1}{%
+    \begin{figure}[H]\centering
+      \includegraphics[width=#3\linewidth]{../../results/#1}
+      \caption{#2}
+    \end{figure}}{%
+    \par\noindent\textit{[Figure \texttt{\detokenize{#1}} not generated yet.]}\par}}
+
+% \resinput{name}: input generated/<name>.tex if it exists, else a placeholder.
+\newcommand{\resinput}[1]{%
+  \InputIfFileExists{generated/#1.tex}{}{%
+    \par\noindent\textit{[Table \texttt{\detokenize{#1}} not generated yet. Run \texttt{python scripts/export\_latex.py}.]}\par}}
+
+\title{The Fake Bitcoin Trap: Mathematical Foundations and Results\\[0.3em]
+\large Selection Bias, the Deflated Sharpe Ratio, and Honest Trial Accounting}
+\author{Debasish Mishra}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This report develops the statistics behind the Fake Bitcoin Trap project: null models for price data, the mechanics of a no-look-ahead backtest, the distribution of the best Sharpe ratio among many trials, the probabilistic and deflated Sharpe ratios, and a Monte Carlo test for data snooping. Each result is mapped to a module of the code base. A final part, generated automatically from the code's result files, reports the experiments.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\input{sections/01_null_models}
+\input{sections/02_backtest}
+\input{sections/03_sharpe_statistics}
+\input{sections/04_multiple_testing}
+\input{sections/05_deflated_sharpe}
+\input{sections/06_monte_carlo}
+\input{sections/07_agent_accounting}
+\input{sections/08_results}
+
+\begin{thebibliography}{9}
+
+\bibitem{lo2002}
+A.~W. Lo,
+``The statistics of Sharpe ratios,''
+\emph{Financial Analysts Journal}, 58(4):36--52, 2002.
+
+\bibitem{mertens2002}
+E.~Mertens,
+``Comments on variance of the IID estimator in Lo (2002),''
+working paper, 2002.
+
+\bibitem{bailey2014dsr}
+D.~H. Bailey and M.~L{\'o}pez de Prado,
+``The deflated Sharpe ratio: correcting for selection bias, backtest overfitting and non-normality,''
+\emph{Journal of Portfolio Management}, 40(5):94--107, 2014.
+
+\bibitem{bailey2014pseudo}
+D.~H. Bailey, J.~M. Borwein, M.~L{\'o}pez de Prado, and Q.~J. Zhu,
+``Pseudo-mathematics and financial charlatanism: the effects of backtest overfitting on out-of-sample performance,''
+\emph{Notices of the AMS}, 61(5):458--471, 2014.
+
+\bibitem{white2000}
+H.~White,
+``A reality check for data snooping,''
+\emph{Econometrica}, 68(5):1097--1126, 2000.
+
+\bibitem{politis1994}
+D.~N. Politis and J.~P. Romano,
+``The stationary bootstrap,''
+\emph{Journal of the American Statistical Association}, 89(428):1303--1313, 1994.
+
+\bibitem{harvey2015}
+C.~R. Harvey and Y.~Liu,
+``Backtesting,''
+\emph{Journal of Portfolio Management}, 42(1):13--28, 2015.
+
+\bibitem{lopezdeprado2018}
+M.~L{\'o}pez de Prado,
+\emph{Advances in Financial Machine Learning},
+Wiley, 2018.
+
+\end{thebibliography}
+
+\end{document}

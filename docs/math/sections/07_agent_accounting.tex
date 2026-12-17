@@ -1,0 +1,43 @@
+\section{Counting Trials When an AI Agent Searches}
+\label{sec:agent}
+
+\emph{Code mapping: \texttt{harness.py}, \texttt{trials.py}, experiment E2.}
+
+\subsection{The problem}
+
+A grid search has a known $\Nt$: the size of the grid. An AI coding agent explores differently. It proposes a strategy, looks at the result, and decides what to try next. It may try hundreds of ideas without the human reading any of them. The headline Sharpe ratio of its final answer is then the maximum over an \emph{unseen} number of trials, which is exactly what the deflated Sharpe ratio needs us to know.
+
+\subsection{Structural counting}
+
+We make $\Nt$ observable by construction. The agent's only tool is the harness; every call to the single function that scores a strategy writes a row to the trial database, whether or not the result is good, and whether or not the specification duplicates an earlier one. We define
+\begin{equation}\label{eq:nlog}
+  \Nt_{\log}=\text{number of scored harness calls in the run}.
+\end{equation}
+Calls rejected before scoring (invalid specifications) produce no result and are not counted; this rule is fixed in advance.
+
+\subsection{Why \texorpdfstring{$\Nt_{\log}$}{N-log} is a lower bound}
+
+\begin{itemize}
+  \item \textbf{Adaptivity.} Each choice is conditioned on earlier results. Choosing where to look next because something looked promising is itself selection: the degrees of freedom exceed the number of scored specifications.
+  \item \textbf{Off-harness exploration.} Ideas the agent discards in its own reasoning, or tests outside the tool, are not logged. Restricting the agent to the harness and giving it no data access minimises this; any residual risk is stated with the results.
+  \item \textbf{Prompt and design choices.} The task prompt, the strategy families offered, and the cost assumptions are themselves researcher choices fixed before the run. They are held constant and versioned, but they shape which maxima are reachable.
+\end{itemize}
+
+Consequently the DSR computed with $\Nt_{\log}$ is, if anything, \emph{generous} to the agent.
+
+\subsection{Does adaptivity help find luck?}
+
+On pure noise there is no signal to learn, yet an adaptive search can still do better than independent random sampling, because neighbouring parameters give correlated results: if a particular area of the parameter space looks good by chance, local search exploits it. We therefore compare, at each $\Nt$, the agent's best Sharpe ratio with the grid-search baseline from E1:
+\begin{equation}\label{eq:advantage}
+  \Delta(\Nt)={\SRann}^{\mathrm{agent}}_{\mathrm{best}}(\Nt)-\overline{{\SRann}^{\mathrm{grid}}_{\mathrm{best}}}(\Nt),
+\end{equation}
+where the bar denotes the mean over fake series. $\Delta>0$ would indicate that adaptivity extracts extra apparent skill from noise; $\Delta\approx0$ would indicate that the agent's results are explained by how many trials it ran.
+
+\subsection{Experimental protocol summary}
+
+\begin{enumerate}
+  \item Fixed task prompt, fixed budget of scored calls, fixed in-sample data per run.
+  \item At least ten independent runs on independent fake series per null generator.
+  \item For each run record $\Nt_{\log}$, best in-sample Sharpe ratio, the agent's final claimed strategy and its stated reasoning.
+  \item Compute DSR with $\Nt_{\log}$ and with $\Neff$ for each run, and compare $\Delta(\Nt)$ across runs.
+\end{enumerate}
