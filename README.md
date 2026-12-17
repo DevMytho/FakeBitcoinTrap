@@ -17,7 +17,7 @@ If you test enough strategies, some will look brilliant by pure luck. This proje
 
 ## The headline question
 
-For *N* independent strategy trials on data with no signal, the best annualised Sharpe ratio you should *expect from luck alone* grows roughly like `sigma * sqrt(2 ln N)`. With one year of hourly bars and 1,000 independent trials, that is around **3** (see [`docs/math/`](docs/math/)). A backtest showing "Sharpe 2.5" is therefore meaningless unless you also report *N*.
+For *N* independent strategy trials on data with no signal, the best annualised Sharpe ratio you should *expect from luck alone* grows roughly like `sigma * sqrt(2 ln N)`. With one year of hourly bars and 1,000 independent trials, that is around **3** (see [`docs/math/`](docs/math/) and the [report PDF](docs/math/main.pdf)). A backtest showing "Sharpe 2.5" is therefore meaningless unless you also report *N*.
 
 ## What you will build
 
@@ -115,13 +115,20 @@ real data ──► same search ──► best Sharpe ──► DSR(N, T, skew, 
                                    untouched holdout year as a final check
 ```
 
+## Report and documentation
+
+- [Report PDF](docs/math/main.pdf): the full maths, null models, DSR, experiments, and results.
+- [Maths guide](docs/math/README.md): how to read and rebuild the report.
+- [LaTeX source](docs/math/main.tex): the report source with tables and figures generated from `results/`.
+- [Architecture](ARCHITECTURE.md), [design](DESIGN.md), and [agent rules](AGENT.md): how the project is built and how to work on it.
+
 ## Repository layout
 
 ```
 fake-bitcoin-trap/
 ├── README.md  AGENT.md  DESIGN.md  ARCHITECTURE.md
 ├── docs/math/            # LaTeX report: maths + results pulled from the code
-│   ├── main.tex  notation.tex  sections/  generated/
+│   ├── main.pdf  main.tex  notation.tex  sections/  generated/
 ├── app.py                # Streamlit GUI for the CLI and results
 ├── src/fbtrap/           # library: data, generators, strategies, backtest, trials, stats, search
 ├── scripts/export_latex.py   # results/*.csv -> docs/math/generated/*.tex
